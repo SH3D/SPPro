@@ -1,0 +1,18 @@
+# Build output
+/build/
+*.o
+*.a
+*.elf
+*.bin
+
+# PlatformIO (ESP32)
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Editor / OS
+*.swp
+*~
+.DS_Store
+.vscode/
+.idea/
