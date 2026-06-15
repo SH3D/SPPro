@@ -13,7 +13,7 @@
  */
 #define _DEFAULT_SOURCE  /* cfmakeraw, CRTSCTS, sleep() under -std=c99 */
 
-#include "../src/sppro.h"
+#include "sppro.h"
 
 #include <errno.h>
 #include <fcntl.h>

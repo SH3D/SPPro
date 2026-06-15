@@ -1,0 +1,49 @@
+#######################################
+# Syntax coloring for the SPPro library
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
+Sppro	KEYWORD1
+sppro_transport_t	KEYWORD1
+sppro_scales_t	KEYWORD1
+sppro_reg_t	KEYWORD1
+sppro_status_t	KEYWORD1
+sppro_type_t	KEYWORD1
+sppro_conv_t	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+login	KEYWORD2
+readScales	KEYWORD2
+scales	KEYWORD2
+read	KEYWORD2
+value	KEYWORD2
+name	KEYWORD2
+sppro_crc16	KEYWORD2
+sppro_build_query	KEYWORD2
+sppro_build_write	KEYWORD2
+sppro_parse_query_response	KEYWORD2
+sppro_decode	KEYWORD2
+sppro_convert	KEYWORD2
+sppro_reg_by_name	KEYWORD2
+sppro_shunt_name	KEYWORD2
+sppro_login_response	KEYWORD2
+sppro_session_login	KEYWORD2
+sppro_session_query	KEYWORD2
+sppro_session_write	KEYWORD2
+sppro_session_read	KEYWORD2
+sppro_session_read_scales	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+SPPRO_BAUD	LITERAL1
+SPPRO_OK	LITERAL1
+SPPRO_ERR_UNKNOWN	LITERAL1
+SPPRO_C_SHUNT_NAME	LITERAL1

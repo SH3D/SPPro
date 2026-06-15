@@ -2,8 +2,8 @@
  * test_sppro.c - host known-answer tests for the SP PRO parser. No hardware.
  *   make test
  */
-#include "../src/sppro.h"
-#include "../src/md5.h"
+#include "sppro.h"
+#include "md5.h"
 
 #include <stdio.h>
 #include <string.h>

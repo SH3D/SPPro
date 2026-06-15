@@ -1,11 +1,14 @@
-# SPPro - portable C parser for Selectronic SP PRO serial data.
+# SPPro - host build for the portable C parser (dev tooling, lives in extras/).
+# The library itself is ../src; these targets are not part of the published
+# Arduino/PlatformIO library.
 
 CC      ?= cc
-CFLAGS  ?= -std=c99 -Wall -Wextra -Wpedantic -O2
+CFLAGS  ?= -std=c99 -Wall -Wextra -Wpedantic -O2 -I../src
 LDFLAGS ?=
 
-SRC     := src/sppro.c src/md5.c
-HDR     := src/sppro.h src/md5.h
+SRCDIR  := ../src
+SRC     := $(SRCDIR)/sppro.c $(SRCDIR)/md5.c
+HDR     := $(SRCDIR)/sppro.h $(SRCDIR)/md5.h
 
 BUILD   := build
 
