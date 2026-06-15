@@ -5,11 +5,6 @@ This documents the Selectronic SP PRO serial "memory" protocol as implemented in
 [neerolyte/selpi](https://github.com/neerolyte/selpi)** (`memory/*.py`), cross-checked
 against the Go project [angus-g/splink-influx](https://github.com/angus-g/splink-influx).
 
-> **Note on PyAware.** The project README pointed at PyAware as prior art. PyAware
-> (PyPI, by Ampcontrol Group) is **not open source** — its PyPI metadata references a
-> private SVN repository — so it could not be ported directly. `selpi` implements the
-> same wire protocol and is fully open, so it was used as the reference instead.
-
 ## Physical layer
 
 | Setting | Value |
