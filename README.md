@@ -16,6 +16,9 @@ Arduino library** with an optional thin C++ wrapper. Full protocol notes are in
 [docs/PROTOCOL.md](docs/PROTOCOL.md) and the ESP32 wiring in
 [docs/HARDWARE.md](docs/HARDWARE.md).
 
+The plan for building this as a Zephyr module inside OGLAST2 is in
+[docs/ZEPHYR.md](docs/ZEPHYR.md).
+
 ## Layout
 
 ```
@@ -25,6 +28,7 @@ src/      sppro.h / sppro.c   portable C core: CRC, frame build/parse,
 examples/ Esp32SerialMonitor/ ESP32 example (.ino + platformio.ini)
 docs/     PROTOCOL.md         wire protocol, CRC, login, register map + scaling
           HARDWARE.md         RS-232 pinout and MAX3232 -> ESP32 wiring
+          ZEPHYR.md           next steps for a Zephyr module in OGLAST2 (plan only)
 extras/   host/main.c         Linux serial-console dashboard (termios)
           host/probe.c        step-by-step bring-up probe with a hex trace
           host/serial.h       termios helpers shared by the two host tools

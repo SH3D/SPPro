@@ -1,0 +1,220 @@
+# Next steps: SPPro as a Zephyr module in OGLAST2
+
+Written 2026-11-30 as a plan. None of it is built yet. The model to copy is
+VictronBLE: one repo that serves PlatformIO and Arduino through `library.json`
+and Zephyr through `zephyr/module.yml`, pinned by tag in OGLAST2's `west.yml`
+and used by one behaviour in `app/sensor`. The second reference is OGLAST2's
+`modbus` behaviour, which already publishes inverters as subject stations.
+
+Items marked **open** need a decision or a bench result before the step they
+sit in can be finished.
+
+## 0. Before any Zephyr work
+
+`extras/build/sppro-probe` has not yet had a reply from a real SP PRO. On
+2026-11-30 it sent the first query through an FT232R adapter at 9600, 19200,
+38400, 57600 and 115200 baud and received no bytes at any of them. The port
+of the protocol is therefore still checked only by the host unit tests.
+
+1. Get the probe through all five steps on the bench (loopback on the
+   adapter first, then the cable pinout in [`HARDWARE.md`](HARDWARE.md)).
+2. Compare the decoded registers with the inverter's own display or SP LINK.
+3. Leave the probe running for some hours and note whether the login
+   expires, and what a query returns after it does. **open**
+4. Find out whether the SP PRO serial number can be read over this protocol.
+   The register table has no row for it. **open**
+
+Steps 3 and 4 decide parts of the design below, so they are worth doing with
+the USB adapter before any firmware is written.
+
+## 1. Make this repo a Zephyr module
+
+Three new files, the same shape as VictronBLE:
+
+| File | Content |
+|---|---|
+| `zephyr/module.yml` | `name: sppro`, `build: { cmake: ., kconfig: Kconfig }` |
+| `CMakeLists.txt` (repo root) | Inside `if(CONFIG_SPPRO)`: `zephyr_library()`, sources `src/sppro.c`, `src/md5.c` and the Zephyr glue, `zephyr_include_directories(src)` |
+| `Kconfig` (repo root) | `menuconfig SPPRO` and the options listed in step 2 |
+
+PlatformIO and the Arduino IDE read `library.json` and `library.properties`
+and ignore all three files.
+
+Two things in `src/` to settle while doing this:
+
+- `src/Sppro.h` (the C++ wrapper) and `src/sppro.h` (the C core) differ only
+  in case. Both are on the include path once `src` is exported, and a
+  case-insensitive filesystem cannot hold both. Renaming the core header (for
+  example to `sppro_core.h`, as VictronBLE did in 0.7.1) fixes it and is a
+  breaking change for anyone including it, so do it before the first tag.
+- `SPPRO_MAX_FRAME` (522) and `SPPRO_MAX_WORDS` (256) are plain `#define`s.
+  `sppro_session_write()` puts two `SPPRO_MAX_FRAME` buffers on the stack and
+  `sppro_session_query()` one. The largest read the library itself makes is
+  8 words. Wrap both in `#ifndef` so the Zephyr build can set a smaller
+  limit from Kconfig, and size the polling thread's stack from that.
+
+The bundled MD5 keeps its `sppro_` prefix and stays the default. It is used
+once per login, so there is no reason to pull in mbedTLS for it.
+
+## 2. Zephyr glue: UART transport
+
+New files `src/sppro_zephyr.c` and `src/sppro_zephyr.h`, built only under
+Zephyr. They provide a `sppro_transport_t` over a UART device that the
+application passes in:
+
+```c
+int sppro_zephyr_init(struct sppro_zephyr *sp, const struct device *uart);
+const sppro_transport_t *sppro_zephyr_transport(struct sppro_zephyr *sp);
+```
+
+The application picks the UART in its overlay (a `DT_ALIAS` or a chosen
+node) and sets `current-speed = <57600>`. A dedicated devicetree binding is
+not needed for one UART with fixed 8N1 settings.
+
+What the glue has to handle that the Linux host tool gets from termios:
+
+- **Timed reads.** `read_exact()` in the core gives up after 100 reads that
+  return 0, so the read callback must block for a short, fixed time. Use the
+  interrupt-driven UART API (`CONFIG_UART_INTERRUPT_DRIVEN`), copy received
+  bytes into a ring buffer in the ISR, and have the callback wait on a
+  semaphore for about 20 ms. That gives a 2 second reply timeout, the same
+  as the probe. The interrupt-driven API is available on both the nRF52840
+  and the ESP32 parts in the fleet.
+- **Resync.** After a timeout or a CRC failure there can be late bytes
+  still in the buffer, and the core has no flush call. The protocol is
+  strictly request then reply, so the glue can empty the ring buffer at the
+  start of every write. That needs no change to `sppro_transport_t`.
+- **Re-login.** Wrap the session calls so that a failed read triggers one
+  login and one retry. The exact trigger depends on the answer to step 0.3.
+- **Locking.** One mutex around each request and reply, so the shell and
+  the polling thread can share the port.
+
+Kconfig options: `SPPRO`, `SPPRO_MAX_WORDS`, `SPPRO_READ_TIMEOUT_MS`,
+`SPPRO_RX_BUF_SIZE`, `SPPRO_SHELL`, and the standard log level template.
+
+`SPPRO_SHELL` adds an `sppro` shell command with `probe`, `login`, `scales`,
+`read <name>` and `dump`. It is the on-target equivalent of `sppro-probe`
+and is how a node gets commissioned over the BLE shell.
+
+The core does its scaling in `double`. On the Cortex-M4F and the ESP32 parts
+that is software floating point, which is acceptable for a dozen conversions
+every few seconds.
+
+## 3. Tests and a sample in this repo
+
+- `tests/fake/`: a twister `native_sim` test. A fake SP PRO sits behind the
+  transport callbacks, answers the login challenge and serves registers from
+  a table. Cases: login accepted, login rejected, a short reply, a bad CRC
+  followed by a good reply (resync), and a session that needs re-login.
+  The existing host tests in `extras/tests` stay as they are.
+- `samples/monitor/`: logs in and prints the dashboard values on a board
+  with a spare UART. This is the first thing to flash once the MAX3232
+  arrives, before OGLAST2 is involved.
+
+Then tag the repo (`v0.2.0`, with `library.json` and `library.properties`
+bumped to match) so OGLAST2 can pin it.
+
+## 4. Hardware for the node
+
+**open**: which board. The fleet's inverter node is a RAK4631 with a
+RAK5802, and the RAK5802 is RS485 only, so it cannot be reused as it is.
+The SP PRO port is RS-232 and needs a MAX3232 between it and any UART. The
+two candidates are:
+
+- RAK4631 on a RAK19007 base with a MAX3232 breakout on Serial1 (`uart1`,
+  the same pins the `modbus` overlay uses). This keeps one MCU family for
+  the mains-powered inverter nodes.
+- An ESP32 fleet board (Heltec WiFi LoRa 32 V3 or XIAO ESP32-S3) with the
+  wiring already drawn in [`HARDWARE.md`](HARDWARE.md).
+
+RJ45 pin 1 on the SP PRO supplies isolated 12 V at up to 1 A, which could
+power the node through a buck converter. Whether to use it, and whether the
+RS-232 side then needs its own isolation, is the same question OGLAST2's
+`docs/modbus/NODE.md` answers for RS485.
+
+## 5. OGLAST2: manifest and behaviour
+
+In `west.yml`, alongside VictronBLE:
+
+```yaml
+    - name: SPPro
+      remote: sh3d
+      revision: v0.2.0
+      path: modules/lib/sppro
+```
+
+For local work before the tag exists, build with
+`-DZEPHYR_EXTRA_MODULES=$HOME/sh3d/SPPro`.
+
+In `app/sensor`, the same set of pieces every behaviour has:
+
+| Piece | Notes |
+|---|---|
+| `Kconfig` | `OGLAS_BEHAVIOUR_SPPRO`, `depends on OGLAS_BINARY && SPPRO`, plus poll and stale periods |
+| `src/behaviours/sppro.c`, `sppro.h` | `sppro_start()`, called from `main.c` where `modbus_start()` is |
+| `CMakeLists.txt` | one `target_sources_ifdef` line |
+| `variants/sppro.conf` | `CONFIG_SPPRO=y`, the behaviour, always awake, no low-battery gate, BLE shell block copied from `modbus.conf` |
+| `variants/sppro.overlay` | enables the UART at 57600 for the chosen board |
+| `sample.yaml` | a build-only entry so CI compiles the variant |
+
+The behaviour itself follows `modbus.c`:
+
+- A thread polls the live registers every 10 seconds into an
+  `<oglas/window.h>` window, and reads the energy accumulators once per
+  publish.
+- Each `node set interval` it publishes the SP PRO as a subject station,
+  separate from the node's own station.
+- An `info` frame goes out on first publish and every 6 hours with
+  `longid`, `name`, `type=sppro`, `prov`, `vendor=Selectronic`, `model`
+  and `sn`.
+- The serial-port password is runtime config in NVS (`sppro set password`),
+  blank by default, in the way the victron behaviour stores its keys.
+- A watchdog channel is fed on every reply, as in `modbus.c`.
+
+**open**: the subject station's LongID. The modbus behaviour hashes
+`<family>:<serial>`. If step 0.4 finds a serial number, use the same recipe
+with family `sppro`. If it does not, the identity has to come from a
+configured value, and that choice belongs in OGLAS `docs/IDENTITY.md`.
+
+## 6. Codec fields
+
+Proposed mapping from the register table to existing OGLAS keys:
+
+| SP PRO register | Key | Fit |
+|---|---|---|
+| BatteryVolts | `batt` (U16, 2 dp) | fits |
+| BattSocPercent | `soc` (U8, 0 dp) | fits, loses the fraction |
+| BatteryTemperature | `temp` (I16, 1 dp) | fits |
+| LoadAcPower | `load_w` (I32) | fits |
+| ACGeneratorPower | `grid_w` (I32) | fits if the AC source is the grid. **open** for a generator site, and the sign convention needs checking against Cloud's `classify.rs` |
+| CombinedKacoAcPowerHiRes | `ac_w` (I32) | fits as AC-coupled solar production |
+| DCBatteryPower | none | signed, and `dc_w` is U32. Needs a new row |
+| Shunt1Power, Shunt2Power | none | need new rows, or stay unpublished |
+| DCkWhInToday, DCkWhOutToday | none | `e_day` is a single production counter. Need new rows |
+| ACLoadkWhTotalAcc | none | needs a new row |
+| TotalKacokWhTotalAcc | `e_tot` (U32, Wh) | fits as lifetime solar production |
+
+New rows go into OGLAS `src/oglas_fields.def`, the codec gets a new tag, and
+the pin in OGLAST2's `west.yml` moves in the same commit as the behaviour
+that references the new `OGLAS_FID_*` names. A first version can ship using
+only the rows marked "fits" and add the rest later, because new ids are
+additive.
+
+## 7. OGLAST2 tests and docs
+
+- `tests/oglas-sppro`: `native_sim`, the behaviour's publish logic against
+  the fake SP PRO from step 3 (field mapping, window mean, stale handling,
+  LongID against a reference value).
+- `docs/INVERTERS.md`: a Selectronic SP PRO section (RS-232, 57600 8N1,
+  serial-port password, what is read).
+- `docs/SPPRO.md` for the behaviour, a row in `docs/README.md`, a
+  `CHANGELOG.md` entry and an `app/sensor/VERSION` bump.
+
+## Order of work
+
+1. Step 0 on the bench with the USB adapter.
+2. Steps 1 to 3 in this repo, tested on `native_sim`.
+3. `samples/monitor` on real hardware once the MAX3232 is wired.
+4. Tag, then steps 5 and 7 in OGLAST2 using only existing codec keys.
+5. Step 6 new rows in the codec, then the pin move and the remaining
+   fields.
