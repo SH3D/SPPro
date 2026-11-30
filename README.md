@@ -26,8 +26,10 @@ examples/ Esp32SerialMonitor/ ESP32 example (.ino + platformio.ini)
 docs/     PROTOCOL.md         wire protocol, CRC, login, register map + scaling
           HARDWARE.md         RS-232 pinout and MAX3232 -> ESP32 wiring
 extras/   host/main.c         Linux serial-console dashboard (termios)
+          host/probe.c        step-by-step bring-up probe with a hex trace
+          host/serial.h       termios helpers shared by the two host tools
           tests/test_sppro.c  host known-answer tests (no hardware)
-          Makefile            host build (test / console)
+          Makefile            host build (test / console / probe)
 library.json, library.properties, keywords.txt   PlatformIO + Arduino manifests
 ```
 
@@ -70,6 +72,15 @@ is RS-232 (±12 V) and **needs a MAX3232 level shifter**; never wire it straight
 cd extras
 make test     # build and run the host unit tests
 make host     # build ./build/sppro-console
+make probe    # build ./build/sppro-probe
+```
+
+For first contact with a real SP PRO, run the probe. It listens on the line, sends one
+query, logs in, reads the scale factors and reads every mapped register once, printing
+the bytes sent and received at each step and stopping at the first step that fails:
+
+```sh
+./build/sppro-probe [-b baud] [-q] /dev/ttyUSB0 [serial_password]
 ```
 
 Then, with a real SP PRO + USB-RS232 adapter:

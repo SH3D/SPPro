@@ -15,57 +15,22 @@
 
 #include "sppro.h"
 
-#include <errno.h>
-#include <fcntl.h>
+#include "serial.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <termios.h>
-#include <unistd.h>
 
 /* ----- termios transport -------------------------------------------------- */
 
 static int serial_read(void *ctx, uint8_t *buf, size_t len)
 {
-    int fd = *(int *)ctx;
-    ssize_t n = read(fd, buf, len);
-    if (n < 0) {
-        if (errno == EINTR || errno == EAGAIN) return 0;
-        return -1;
-    }
-    return (int)n; /* 0 on VTIME timeout */
+    return serial_fd_read(*(int *)ctx, buf, len);
 }
 
 static int serial_write(void *ctx, const uint8_t *buf, size_t len)
 {
-    int fd = *(int *)ctx;
-    ssize_t n = write(fd, buf, len);
-    if (n < 0) {
-        if (errno == EINTR || errno == EAGAIN) return 0;
-        return -1;
-    }
-    return (int)n;
-}
-
-static int serial_open(const char *path)
-{
-    struct termios tio;
-    int fd = open(path, O_RDWR | O_NOCTTY);
-    if (fd < 0) { perror("open"); return -1; }
-
-    if (tcgetattr(fd, &tio) != 0) { perror("tcgetattr"); close(fd); return -1; }
-    cfmakeraw(&tio);
-    cfsetispeed(&tio, B57600);
-    cfsetospeed(&tio, B57600);
-    tio.c_cflag |= (CLOCAL | CREAD);
-    tio.c_cflag &= ~CSTOPB;             /* 1 stop bit               */
-    tio.c_cflag &= ~PARENB;             /* no parity                */
-    tio.c_cflag &= ~CRTSCTS;            /* no hardware flow control */
-    tio.c_cc[VMIN] = 0;                 /* non-blocking with timeout */
-    tio.c_cc[VTIME] = 2;                /* 0.2s read timeout         */
-    if (tcsetattr(fd, TCSANOW, &tio) != 0) { perror("tcsetattr"); close(fd); return -1; }
-    tcflush(fd, TCIOFLUSH);
-    return fd;
+    return serial_fd_write(*(int *)ctx, buf, len);
 }
 
 /* ----- dashboard ---------------------------------------------------------- */
@@ -113,7 +78,7 @@ int main(int argc, char **argv)
     if (!password) password = "";
     if (interval < 1) interval = 1;
 
-    fd = serial_open(path);
+    fd = serial_open(path, 57600);
     if (fd < 0) return 1;
 
     t.read = serial_read;
