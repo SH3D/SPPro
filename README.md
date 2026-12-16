@@ -28,6 +28,7 @@ src/      sppro.h / sppro.c   portable C core: CRC, frame build/parse,
 examples/ Esp32SerialMonitor/ ESP32 example (.ino + platformio.ini)
 docs/     PROTOCOL.md         wire protocol, CRC, login, register map + scaling
           HARDWARE.md         RS-232 pinout and MAX3232 -> ESP32 wiring
+          BRINGUP.md          bench bring-up with a USB to RS-232 adapter and sppro-probe
           ZEPHYR.md           next steps for a Zephyr module in OGLAST2 (plan only)
 extras/   host/main.c         Linux serial-console dashboard (termios)
           host/probe.c        step-by-step bring-up probe with a hex trace
@@ -86,6 +87,9 @@ the bytes sent and received at each step and stopping at the first step that fai
 ```sh
 ./build/sppro-probe [-b baud] [-q] /dev/ttyUSB0 [serial_password]
 ```
+
+Wiring, the test order and what each failure means are in
+[docs/BRINGUP.md](docs/BRINGUP.md).
 
 Then, with a real SP PRO + USB-RS232 adapter:
 
