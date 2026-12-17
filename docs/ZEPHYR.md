@@ -114,21 +114,45 @@ bumped to match) so OGLAST2 can pin it.
 
 ## 4. Hardware for the node
 
-**open**: which board. The fleet's inverter node is a RAK4631 with a
-RAK5802, and the RAK5802 is RS485 only, so it cannot be reused as it is.
-The SP PRO port is RS-232 and needs a MAX3232 between it and any UART. The
-two candidates are:
+Decided 2026-12-17: a generic MAX3232 breakout between the node's UART and
+the SP PRO. RAK WisBlock has an RS485 module (the RAK5802 on the modbus
+node) and no RS-232 one, and the Seeed Grove RS232 board is the same
+MAX3232 circuit with a connector that is not needed here.
 
-- RAK4631 on a RAK19007 base with a MAX3232 breakout on Serial1 (`uart1`,
-  the same pins the `modbus` overlay uses). This keeps one MCU family for
-  the mains-powered inverter nodes.
-- An ESP32 fleet board (Heltec WiFi LoRa 32 V3 or XIAO ESP32-S3) with the
-  wiring already drawn in [`HARDWARE.md`](HARDWARE.md).
+Five connections on the node side and three on the inverter side:
 
-RJ45 pin 1 on the SP PRO supplies isolated 12 V at up to 1 A, which could
-power the node through a buck converter. Whether to use it, and whether the
-RS-232 side then needs its own isolation, is the same question OGLAST2's
-`docs/modbus/NODE.md` answers for RS485.
+| Node side | MAX3232 breakout | Inverter side |
+|---|---|---|
+| 3.3 V | VCC | |
+| GND | GND | RJ45 pin 4 (isolated 0 V) |
+| UART TX | T1IN, driving T1OUT | RJ45 pin 6 (SP PRO RXD) |
+| UART RX | R1OUT, fed from R1IN | RJ45 pin 3 (SP PRO TXD) |
+
+Points to check when buying and wiring:
+
+- The part must be a MAX3232 (or SP3232), which runs from 3.3 V. A MAX232
+  is a 5 V part and will not work from the node's 3.3 V rail.
+- Power it from 3.3 V and not 5 V. Its logic output follows its supply, and
+  neither the ESP32 nor the nRF52840 tolerates 5 V on an input.
+- The TX and RX labels on these breakouts are not consistent between
+  makers. Before connecting the inverter, short the two RS-232 side data
+  pins together and check that bytes sent from the node's UART come back,
+  as was done for the USB adapter in [`BRINGUP.md`](BRINGUP.md).
+- A breakout with a female DB9 normally transmits on DB9 pin 2 and receives
+  on pin 3, which is the reverse of the USB adapter. The lead made for the
+  USB adapter will therefore not suit it.
+- No isolation is needed on the node side. The SP PRO port is already
+  isolated (the board marks its ground `0V_ISO`).
+
+**open**: which board. The candidates are a RAK4631 on a RAK19007 base with
+the breakout on Serial1 (`uart1`, the same pins the `modbus` overlay uses),
+which keeps one MCU family for the mains-powered inverter nodes, or an
+ESP32 fleet board (Heltec WiFi LoRa 32 V3 or XIAO ESP32-S3).
+
+**open**: power. RJ45 pin 1 on the SP PRO supplies isolated 12 V at up to
+1 A, which could power the node through a buck converter. Using it ties the
+node's ground to the isolated serial ground only, which keeps the node
+floating relative to the rest of the inverter.
 
 ## 5. OGLAST2: manifest and behaviour
 
@@ -165,9 +189,49 @@ The behaviour itself follows `modbus.c`:
 - An `info` frame goes out on first publish and every 6 hours with
   `longid`, `name`, `type=sppro`, `prov`, `vendor=Selectronic`, `model`
   and `sn`.
-- The serial-port password is runtime config in NVS (`sppro set password`),
-  blank by default, in the way the victron behaviour stores its keys.
+- The serial-port password is runtime config, set over the BLE shell. See
+  "Setting the serial password" below.
 - A watchdog channel is fed on every reply, as in `modbus.c`.
+
+### Setting the serial password
+
+The password is a per-site value. A node cannot read an inverter whose
+password has been changed until it is given the new one, and there is no
+way to recover a lost password short of a factory reset of the inverter
+([`BRINGUP.md`](BRINGUP.md), "Passwords"). So it has to be settable in the
+field without a cable, through the same BLE shell (`lib/oglas-blesh`, the
+full shell over NUS) that the modbus and victron variants already use.
+
+| Command | Effect |
+|---|---|
+| `sppro password "<text>"` | stores the password and logs in with it straight away, reporting accepted or rejected |
+| `sppro password default` | goes back to `Selectronic SP PRO` |
+| `sppro show` | link state, last login result, time of last good read. Says whether a custom password is set and never prints it |
+
+Details that matter:
+
+- The default is `Selectronic SP PRO` (a Kconfig string), so a node on an
+  inverter with factory settings needs no setup. A blank password was
+  rejected by the bench unit.
+- The default contains spaces, and so may a site password. The Zephyr shell
+  takes a quoted argument, and the command should reject input that arrives
+  as more than one argument so a missing quote is reported and not stored
+  as a truncated password.
+- Maximum 32 characters, which is the length the login hash pads to.
+- Stored with the settings subsystem under `sppro/password`, the way
+  `victron.c` stores its charger keys.
+- Applying it live matters: the installer is standing at the inverter with
+  a phone and needs to see "accepted" before closing the box.
+- A rejected login must not be retried in a loop. After one rejection the
+  behaviour waits for a new password or a long back-off, because it is not
+  known how the inverter treats repeated failures.
+- The BLE shell is open unless a `pin` is set (OGLAST2 `docs/SHELL.md`).
+  The serial password gives access to an inverter's settings from SP LINK,
+  so a node on an SP PRO should have a `pin` set, and the password is
+  write-only from the shell for the same reason.
+
+The node uses the password only to log in and read. It sends no other
+write to the inverter.
 
 **open**: the subject station's LongID. The modbus behaviour hashes
 `<family>:<serial>`. If step 0.4 finds a serial number, use the same recipe

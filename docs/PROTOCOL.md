@@ -126,6 +126,47 @@ selpi's `memory/variable.py` lists many more accumulators (7/30/365-day, yearly,
 resettable); add rows to `SPPRO_REGISTERS` as needed — the table is the single source
 of truth and decoding is data-driven.
 
+## Candidate registers from the 2026-12-17 scan
+
+Unverified. `sppro-dump` read `0xa000` to `0xa3ff` three times over about
+40 seconds on a 24 V unit that was charging at about 846 W from the AC
+source, with about 55 W of load and the battery at 26.44 V. Of 1,024 words,
+361 were non-zero and 50 changed between the reads. The captures are in
+`extras/captures/`. The scaling in each row is a guess that gives a
+believable value; none has been checked against SP LINK or a second
+inverter state.
+
+| Address | Raw | Guess | Scaled |
+|---|---|---|---|
+| 0xa090 | 14565 | AC volts, one side. `raw * AcVolts / (MAGIC * 10)` | 235.6 V |
+| 0xa095 | 14614 | AC volts, other side. Same formula | 236.4 V |
+| 0xa0ad | 15142 | a third AC voltage. Same formula | 244.9 V |
+| 0xa08d | 4995 | frequency, 0.01 Hz | 49.95 Hz |
+| 0xa091 | 499 to 501 | frequency, 0.1 Hz | 50.0 Hz |
+| 0xa084 | 436 | battery charge current, positive into the battery. `raw * DcCurrent / (MAGIC * 10)` | 31.9 A |
+| 0xa083 | -417 | signed DC current. Same formula | -30.5 A |
+| 0xa02e, 0xa05b | 8259, 8252 | battery volts, same value as BatteryVolts at 0xa05c | 26.4 V |
+| 0xa037, 0xa038 | 2540, 2510 | internal temperatures. `raw * Temperature / MAGIC` | 41.1 C, 40.6 C |
+| 0xa03b, 0xa03d, 0xa03e | 2120, 1590, 2339 | internal temperatures. Same formula | 34.3 C, 25.7 C, 37.8 C |
+| 0xa046 | 2705 | internal temperature. Same formula | 43.7 C |
+
+31.9 A at 26.44 V is 843 W, which agrees with the 846 W the known
+`DCBatteryPower` register gave at the same moment. The temperature guesses
+sit in the same block as `BatteryTemperature` (0xa03c).
+
+Other words that changed and are not yet explained include 0xa012, 0xa013,
+0xa058, 0xa082, 0xa08c, 0xa08e, 0xa097, 0xa2f9, 0xa2fb, 0xa31c and 0xa386.
+Several known values also appear a second time at other addresses (state
+of charge at 0xa0e6 and 0xa31d, AC source power at 0xa0ab and 0xa0e9).
+
+Two things the scan showed about the protocol:
+
+- The word at `0xa000` reads `0xffff` before login and `0x0001` after it.
+  The `0x0001` matches selpi's documented example.
+- A query for more than one word starting at `0xa000` fails, while a
+  one-word query there works and multi-word queries from `0xa002` onwards
+  work. The failing reply has not been captured yet.
+
 ## Credits
 
 - [neerolyte/selpi](https://github.com/neerolyte/selpi) — primary reference (MIT-style, see repo).

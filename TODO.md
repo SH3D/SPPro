@@ -31,13 +31,22 @@ Open items after the first successful bench run on 2026-12-17
 
 ## Protocol questions
 
-- [ ] Does the login expire? Poll one register for an hour or more and
-      record what a query returns once it does. Hold this until the alarm
-      is understood.
+- [ ] Does the login expire? `sppro-soak` was started on 2026-12-17 at
+      18:17 to find out: one login, a poll every 10 seconds, and the login
+      status word logged on every poll. Record the result here and in
+      docs/ZEPHYR.md when the run ends.
 - [ ] Can the serial number be read, and from which address? The Zephyr
       plan needs it for the station identity.
-- [ ] Why does a query at `0xa000` return `0xffff` on this unit, where
-      selpi's documented example shows `0x0001`?
+- [x] Why does a query at `0xa000` return `0xffff` on this unit, where
+      selpi's documented example shows `0x0001`? It reads `0xffff` before
+      login and `0x0001` after it.
+- [ ] A multi-word query starting at `0xa000` fails while a one-word query
+      there works. Capture the failing reply with a hex trace.
+- [ ] Confirm the candidate registers in docs/PROTOCOL.md (AC volts,
+      frequency, battery current, internal temperatures). Take another
+      `sppro-dump` of `0xa000` to `0xa3ff` with the inverter discharging
+      and under a larger load, and compare with the captures in
+      `extras/captures/`.
 
 ## SP LINK capture (longer term)
 
@@ -49,6 +58,16 @@ Open items after the first successful bench run on 2026-12-17
       in `src/`.
 - [ ] From the capture, read off the addresses SP LINK uses for the serial
       number, the model, the alerts and the event history.
+
+## Node hardware
+
+- [ ] Ten HW-027 MAX3232 breakouts ordered 2026-12-17. When they arrive,
+      bench test one before it goes near the inverter: power from 3.3 V,
+      find the RS-232 output pad (about -6 V idle) and the TTL output pad
+      (3.3 V idle) with a multimeter, check the chip stays cool, then
+      loop the RS-232 data pads and confirm bytes come back. Record the
+      pad layout in docs/ZEPHYR.md step 4.
+- [ ] Choose the node board and how it is powered (docs/ZEPHYR.md step 4).
 
 ## Zephyr module
 

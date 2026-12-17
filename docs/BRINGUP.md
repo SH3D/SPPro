@@ -202,3 +202,36 @@ Still to check against the inverter's display or SP LINK:
   for it as of 2026-12-17; the 529.98 C in the table above is from before
   that change.
 - **Magnitudes** of the power and energy values.
+
+## Long runs
+
+`sppro-soak` logs in once and then polls a handful of registers on an
+interval, printing one CSV line per poll with the login status word in its
+own column. It does not log in again until five polls in a row have failed,
+so the log shows when a session stops working and whether a new login
+recovers it. Lines starting with `#` are events.
+
+```sh
+make soak
+SPPRO_PASSWORD='Selectronic SP PRO' setsid nohup ./build/sppro-soak -i 10 $PORT \
+    > soak-$(date +%Y%m%d-%H%M%S).csv 2>&1 < /dev/null &
+```
+
+`setsid nohup` with all three streams redirected keeps it running when the
+terminal or an SSH session goes away. Watch it with `tail -f` on the CSV
+file and stop it with `pkill sppro-soak`.
+
+## Passwords
+
+The default serial password is `Selectronic SP PRO`. Selectronic's support
+page says there is no master code: if the password has been changed and
+lost, the only way back in is a factory default reset, which wipes every
+setting on the inverter. On firmware 8.14 and later the unit will not start
+again until a configuration has been sent to it with SP LINK, so the correct
+battery and charge settings have to be on hand first. The procedure is in
+Selectronic's
+[TN0047](https://SelectSupport.helpdocs.com/sp-pro/tn0047-sp-pro-restore-factory-defaults),
+and the password note is
+[here](https://SelectSupport.helpdocs.com/sp-pro/sp-pro-password-and-passcode).
+
+Nothing in this repo resets or changes a password.

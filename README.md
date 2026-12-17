@@ -32,7 +32,10 @@ docs/     PROTOCOL.md         wire protocol, CRC, login, register map + scaling
           ZEPHYR.md           next steps for a Zephyr module in OGLAST2 (plan only)
 extras/   host/main.c         Linux serial-console dashboard (termios)
           host/probe.c        step-by-step bring-up probe with a hex trace
-          host/serial.h       termios helpers shared by the two host tools
+          host/soak.c         long-running CSV logger: one login, then polls until stopped
+          host/dump.c         read-only hex snapshot of a block of memory
+          captures/           snapshots taken from a real unit
+          host/serial.h       termios helpers shared by the host tools
           tests/test_sppro.c  host known-answer tests (no hardware)
           Makefile            host build (test / console / probe)
 library.json, library.properties, keywords.txt   PlatformIO + Arduino manifests
@@ -78,6 +81,8 @@ cd extras
 make test     # build and run the host unit tests
 make host     # build ./build/sppro-console
 make probe    # build ./build/sppro-probe
+make soak     # build ./build/sppro-soak
+make dump     # build ./build/sppro-dump
 ```
 
 For first contact with a real SP PRO, run the probe. It listens on the line, sends one
@@ -137,9 +142,11 @@ be used without the session/transport layer.
 - On 8-bit AVR, `double` is 32-bit float, so very large `Wh` accumulators lose some
   precision (fine for display). Use the 32-bit-int register types directly if you need
   exact counts.
-- Read-only monitoring is the focus. Write framing (`sppro_build_write` /
-  `sppro_session_write`) exists because login needs it, but no inverter-setting writes
-  are wired into the demos.
+- This project is read-only by design. The only write any tool, example or wrapper
+  sends to the inverter is the login response, which the protocol requires before reads.
+  Changing inverter settings (charge current and the like) is out of scope. The generic
+  write framing (`sppro_build_write` / `sppro_session_write`) exists in the C core only
+  because login uses it.
 - The register table is a useful subset; add rows from selpi `memory/variable.py` as
   needed (decoding is table-driven).
 

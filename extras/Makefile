@@ -12,9 +12,9 @@ HDR     := $(SRCDIR)/sppro.h $(SRCDIR)/md5.h
 
 BUILD   := build
 
-.PHONY: all test host probe clean
+.PHONY: all test host probe soak dump clean
 
-all: test host probe
+all: test host probe soak dump
 
 # Host unit tests (no hardware required).
 $(BUILD)/test_sppro: tests/test_sppro.c $(SRC) $(HDR) | $(BUILD)
@@ -34,6 +34,18 @@ $(BUILD)/sppro-probe: host/probe.c host/serial.h $(SRC) $(HDR) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ host/probe.c $(SRC) -lm
 
 probe: $(BUILD)/sppro-probe
+
+# Long-running CSV logger: one login, then polls until stopped.
+$(BUILD)/sppro-soak: host/soak.c host/serial.h $(SRC) $(HDR) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ host/soak.c $(SRC) -lm
+
+soak: $(BUILD)/sppro-soak
+
+# Read-only hex snapshot of a block of memory, for comparing with diff.
+$(BUILD)/sppro-dump: host/dump.c host/serial.h $(SRC) $(HDR) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ host/dump.c $(SRC) -lm
+
+dump: $(BUILD)/sppro-dump
 
 $(BUILD):
 	mkdir -p $(BUILD)
