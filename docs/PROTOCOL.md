@@ -98,7 +98,7 @@ With `MAGIC = 32768.0` (from selpi `memory/converter.py`):
 | `dc_w` | `raw * DcVolts * DcCurrent / (MAGIC * 100)` |
 | `dc_wh` | `raw * 24 * DcVolts * DcCurrent / (MAGIC * 100)` |
 | `dc_v` | `raw * DcVolts / (MAGIC * 10)` |
-| `temperature` | `raw * Temperature / MAGIC` |
+| `temperature` | `raw * Temperature / MAGIC`, or NAN when raw is `0x7fff` (no sensor fitted) |
 | `percent` | `raw / 256` |
 | `shunt_name` | enum → string (`sppro_shunt_name`) |
 

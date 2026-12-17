@@ -17,6 +17,7 @@
 
 #include "serial.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -58,7 +59,9 @@ static void print_dashboard(const sppro_transport_t *t, const sppro_scales_t *sc
             printf("  %-26s   (read error %d)\n", reg->description, rc);
             continue;
         }
-        if (reg->conv == SPPRO_C_SHUNT_NAME)
+        if (isnan(value))
+            printf("  %-26s %12s\n", reg->description, "no sensor");
+        else if (reg->conv == SPPRO_C_SHUNT_NAME)
             printf("  %-26s %12s\n", reg->description, sppro_shunt_name((int)value));
         else
             printf("  %-26s %12.2f %-3s\n", reg->description, value, reg->units);

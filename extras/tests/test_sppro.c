@@ -134,6 +134,14 @@ static void test_conversions(void)
     CHECK(near(sppro_convert(SPPRO_C_DC_V, 480, &s), 48.0), "dc_v 480 -> 48.0V");
     CHECK(near(sppro_convert(SPPRO_C_PERCENT, 12800, &s), 50.0), "percent 12800 -> 50%");
     CHECK(near(sppro_convert(SPPRO_C_TEMPERATURE, 25, &s), 25.0), "temperature 25 -> 25C");
+    {
+        /* Bytes captured from a real unit with no battery temperature sensor. */
+        static const uint8_t no_sensor[2] = { 0xff, 0x7f };
+        static const uint8_t fitted[2]    = { 0x19, 0x00 };
+        const sppro_reg_t *t = sppro_reg_by_name("BatteryTemperature");
+        CHECK(t && isnan(sppro_decode(t, no_sensor, &s)), "temperature 0x7fff -> NAN");
+        CHECK(t && near(sppro_decode(t, fitted, &s), 25.0), "temperature raw 25 still decodes");
+    }
     CHECK(near(sppro_convert(SPPRO_C_AC_W, 1500, &s), 1500.0), "ac_w with unity scale");
     /* dc_w: raw*dcv*dci/(32768*100) = raw*32768*100/(32768*100) = raw */
     CHECK(near(sppro_convert(SPPRO_C_DC_W, -250, &s), -250.0), "dc_w signed");

@@ -25,6 +25,7 @@
 #include "sppro.h"
 #include "serial.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -237,7 +238,10 @@ static int step_registers(const sppro_transport_t *t, const sppro_scales_t *scal
         else
             snprintf(raw, sizeof(raw), "0x%04x", sppro_u16(data));
 
-        if (reg->conv == SPPRO_C_SHUNT_NAME)
+        if (isnan(sppro_decode(reg, data, scales)))
+            printf("    %-26s 0x%04x  raw %-10s  %12s\n", reg->name,
+                   (unsigned)reg->address, raw, "no sensor");
+        else if (reg->conv == SPPRO_C_SHUNT_NAME)
             printf("    %-26s 0x%04x  raw %-10s  %s\n", reg->name,
                    (unsigned)reg->address, raw,
                    sppro_shunt_name((int)sppro_decode(reg, data, scales)));

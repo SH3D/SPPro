@@ -189,11 +189,16 @@ What the run settles:
 
 Still to check against the inverter's display or SP LINK:
 
-- **Signs.** About 875 W on the AC source, 92 W of load and 838 W at the
-  battery fit an AC source charging the battery, which would make negative
-  mean import on `ACGeneratorPower` and charging on `DCBatteryPower`. That
-  reading has not been compared with what the inverter was doing.
-- **BatteryTemperature.** Raw `0x7fff` is the largest signed 16-bit value
-  and is probably the "no sensor fitted" marker. If so, the decoder should
-  return NAN for it.
+- **Signs.** A second run about four minutes later read the same
+  -838 W on `DCBatteryPower` while `BattSocPercent` had risen from 87.36 to
+  88.16, so negative battery power is charging. About 872 W on the AC
+  source against 93 W of load and 838 W into the battery then makes
+  negative `ACGeneratorPower` an import from the AC source. The inverter
+  was confirmed at the time to be charging with the AC source connected
+  and passing through. The sign of `Shunt1Power`
+  (-38 W on the solar shunt) is not settled by these runs.
+- **BatteryTemperature.** No battery temperature sensor is fitted on this
+  unit, so raw `0x7fff` is the "no sensor" value. The decoder returns NAN
+  for it as of 2026-12-17; the 529.98 C in the table above is from before
+  that change.
 - **Magnitudes** of the power and energy values.

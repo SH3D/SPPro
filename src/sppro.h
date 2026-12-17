@@ -38,6 +38,10 @@ extern "C" {
 
 /* Maximum bytes in a request/response we will build or accept. A frame carries
  * at most 256 words: 8 header + 256*2 data + 2 crc = 522 bytes. */
+/* Raw BatteryTemperature word when no battery temperature sensor is fitted.
+ * sppro_decode() returns NAN for it. Seen on a 24 V SP PRO, 2026-12-17. */
+#define SPPRO_TEMP_NO_SENSOR 0x7fffu
+
 #define SPPRO_MAX_FRAME 522
 #define SPPRO_MAX_WORDS 256
 

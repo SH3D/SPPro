@@ -4,6 +4,7 @@
  */
 #include "sppro.h"
 #include "md5.h"
+#include <math.h>
 #include <string.h>
 
 /* ----- CRC: reflected CRC-CCITT ("Kermit"), table from selpi memory/crc.py --- */
@@ -214,6 +215,8 @@ double sppro_decode(const sppro_reg_t *reg, const uint8_t *data,
     case SPPRO_T_U32: raw = (double)sppro_u32(data); break;
     case SPPRO_T_S32: raw = (double)sppro_s32(data); break;
     }
+    if (reg->conv == SPPRO_C_TEMPERATURE && raw == (double)SPPRO_TEMP_NO_SENSOR)
+        return NAN;
     return sppro_convert(reg->conv, raw, scales);
 }
 
