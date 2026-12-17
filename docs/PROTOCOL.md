@@ -65,7 +65,7 @@ Reading data registers requires authenticating first:
 
 1. **Query** 8 words (16 bytes) at `0x1F0000` → challenge `seed`.
 2. Build `md5( seed[16] + password_padded_to_32_bytes )`. The password is the SP PRO's
-   serial-port password (blank if none); it is padded/truncated to 32 bytes with
+   serial-port password (default `Selectronic SP PRO`); it is padded/truncated to 32 bytes with
    **spaces**.
 3. **Swap each adjacent byte pair** of the 16-byte digest (a Selectronic endianness
    quirk) → 16-byte response.

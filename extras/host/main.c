@@ -8,7 +8,7 @@
  *   make host
  *   ./build/sppro-console /dev/ttyUSB0 [password] [interval_seconds]
  *
- * The password is the SP PRO serial-port password (Settings -> Comms). Pass ""
+ * The password is the SP PRO serial-port password, set with SP LINK. Pass ""
  * (or omit) if no password is configured. It may also be set via SPPRO_PASSWORD.
  */
 #define _DEFAULT_SOURCE  /* cfmakeraw, CRTSCTS, sleep() under -std=c99 */

@@ -64,7 +64,7 @@ sketch if so.) See `examples/Esp32SerialMonitor/`.
 ## Quick bring-up checks
 
 1. Confirm the SP PRO serial port is enabled and note its **baud** and **password**
-   (front panel → Settings → Communications).
+   (both are set with SP LINK; the unit has no settings menu on its front panel).
 2. Loopback-test the MAX3232: short its TTL TX→RX and echo bytes through the ESP32.
 3. With it wired to the SP PRO, the first query at `0xa000` should echo back; the
    `sppro-console` demo (or the sketch) will report "connected" once login succeeds.

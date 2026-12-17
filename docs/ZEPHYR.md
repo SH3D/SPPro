@@ -11,14 +11,12 @@ sit in can be finished.
 
 ## 0. Before any Zephyr work
 
-`extras/build/sppro-probe` has not yet had a reply from a real SP PRO. On
-2026-11-30 it sent the first query through an FT232R adapter at 9600, 19200,
-38400, 57600 and 115200 baud and received no bytes at any of them. The port
-of the protocol is therefore still checked only by the host unit tests.
+`extras/build/sppro-probe` passed all five steps against a 24 V SP PRO on
+2026-12-17. The run is recorded in [`BRINGUP.md`](BRINGUP.md).
 
-1. Get the probe through all five steps on the bench (loopback on the
-   adapter first, then the cable pinout in [`HARDWARE.md`](HARDWARE.md)).
-2. Compare the decoded registers with the inverter's own display or SP LINK.
+1. Done: the probe logs in and reads every mapped register.
+2. Compare the decoded registers, and their signs, with the inverter's own
+   display or SP LINK.
 3. Leave the probe running for some hours and note whether the login
    expires, and what a query returns after it does. **open**
 4. Find out whether the SP PRO serial number can be read over this protocol.

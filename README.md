@@ -99,8 +99,9 @@ Then, with a real SP PRO + USB-RS232 adapter:
 
 It logs in, reads the device scale factors, and prints a refreshing dashboard of battery
 voltage, state of charge, load/solar/generator power, and energy totals. The serial-port
-password is set on the inverter (front panel → Settings → Communications); pass `""` if
-none is configured, or set `SPPRO_PASSWORD`.
+password is set on the inverter with SP LINK; the default
+is `Selectronic SP PRO`, and a blank password was rejected by the unit tested. It can
+also be set with `SPPRO_PASSWORD`.
 
 ## Use the pure C core (non-Arduino: ESP-IDF, STM32, Linux, Zephyr …)
 
@@ -127,9 +128,12 @@ be used without the session/transport layer.
 
 - Verified by host unit tests (`cd extras && make test`): CRC against selpi's documented
   `0xa000` frame, MD5 known-answers, frame round-trips, and the scaling formulas. The
-  ESP32 example + C++ wrapper are verified to compile/link via PlatformIO. **Not yet
-  verified against physical hardware** — confirm decoded values against the inverter's own
-  display.
+  ESP32 example + C++ wrapper are verified to compile/link via PlatformIO.
+- Verified against one physical unit on 2026-12-17 with `sppro-probe`: a 24 V SP PRO on
+  Serial Port 1 at 57600, password `Selectronic SP PRO`. Framing, CRC, login, scale
+  factors and every mapped register read correctly. The sign conventions and the
+  decoded magnitudes have not yet been compared with the inverter's own display. The
+  run is recorded in [docs/BRINGUP.md](docs/BRINGUP.md).
 - On 8-bit AVR, `double` is 32-bit float, so very large `Wh` accumulators lose some
   precision (fine for display). Use the 32-bit-int register types directly if you need
   exact counts.

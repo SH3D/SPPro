@@ -1,9 +1,9 @@
 # Bench bring-up with a USB to RS-232 adapter
 
 How to get a first reply from a real SP PRO using a Linux machine, a USB to
-RS-232 adapter and the `sppro-probe` tool. Written 2026-12-16. At that date
-the probe had been run once against the inverter and received no bytes, and
-the wiring had not yet been checked against the table below.
+RS-232 adapter and the `sppro-probe` tool. Written 2026-12-16. On 2026-12-17 the
+probe passed all five steps against the unit described below, using the
+wiring in this document. The result is recorded at the end.
 
 ## The unit on the bench
 
@@ -83,7 +83,7 @@ Options:
 | Form | Use |
 |---|---|
 | `sppro-probe -b 9600 $PORT` | SP PRO Serial Port 2, which defaults to 9600. Port 1 defaults to 57600, which is the probe's default |
-| `sppro-probe $PORT 'password'` | the inverter has a serial-port password. `SPPRO_PASSWORD` in the environment also works |
+| `sppro-probe $PORT 'Selectronic SP PRO'` | the serial-port password. `Selectronic SP PRO` is the default and is what the bench unit accepted. A blank password was rejected. `SPPRO_PASSWORD` in the environment also works |
 | `sppro-probe -q $PORT` | no hex trace after step 2 |
 
 The only write the probe sends to the inverter is the login response.
@@ -91,7 +91,9 @@ The only write the probe sends to the inverter is the login response.
 ## Test order
 
 1. **Loopback.** With nothing plugged into the adapter, short DB9 pins 2
-   and 3 and run the probe. Step 2 should say that only the 8 request bytes
+   and 3 and run the probe. Pin 3 is the centre pin of the 5-pin row. Pin 2
+   is the neighbour on the pin 1 side, and counting from the wrong end
+   gives pins 3 and 4, which returns nothing. Step 2 should say that only the 8 request bytes
    came back. That proves the adapter, the device path and the build.
 2. **Inverter.** Remove the short and connect the three wires. Unplug
    anything in the SP PRO's USB socket: on a Series 2 the manual says USB
@@ -146,3 +148,52 @@ A capture would answer three open questions from
 [`ZEPHYR.md`](ZEPHYR.md): the exact login exchange, whether a serial number
 can be read and from which address, and what happens when a session has
 been idle.
+
+## First successful run, 2026-12-17
+
+Serial Port 1 at 57600 8N1, password `Selectronic SP PRO`, all five steps
+passed.
+
+Scale factors read from the unit (24 V model):
+
+| ac_volts | ac_current | dc_volts | dc_current | temperature | internal_voltages |
+|---|---|---|---|---|---|
+| 5300 | 2200 | 1050 | 24000 | 530 | 180 |
+
+Registers:
+
+| Register | Raw | Decoded | Note |
+|---|---|---|---|
+| BatteryVolts | 0x1ff2 | 26.21 V | plausible for a 24 V bank |
+| BattSocPercent | 0x575c | 87.36 % | |
+| BatteryTemperature | 0x7fff | 529.98 C | not a temperature. See below |
+| DCBatteryPower | 0xffffff93 | -838.26 W | |
+| ACGeneratorPower | 0xff0a | -875.35 W | |
+| LoadAcPower | 0x000000cf | 92.07 W | |
+| Shunt1Power | 0xfffb | -38.45 W | Shunt1Name = Solar |
+| Shunt2Power | 0x0000 | 0.00 W | Shunt2Name = None |
+| CombinedKacoAcPowerHiRes | 0 | 0.00 W | no managed AC-coupled solar on this site |
+| TotalKacokWhTotalAcc | 0 | 0.00 Wh | as above |
+| DCkWhInToday | 0x1f | 5721.68 Wh | one count is about 185 Wh |
+| DCkWhOutToday | 0x07 | 1291.99 Wh | |
+| BattInkWhTotalAcc | 0x1abe | 1263568 Wh | |
+| BattOutkWhTotalAcc | 0x18ff | 1181065 Wh | |
+| ACLoadkWhTotalAcc | 0x4189 | 1432762 Wh | |
+
+What the run settles:
+
+- The frame format, the CRC, the MD5 login and the scale-factor read all
+  work against real hardware.
+- Queries are answered before login. The first query at `0xa000` returned
+  `0xffff`, where selpi's documented example shows `0x0001`.
+
+Still to check against the inverter's display or SP LINK:
+
+- **Signs.** About 875 W on the AC source, 92 W of load and 838 W at the
+  battery fit an AC source charging the battery, which would make negative
+  mean import on `ACGeneratorPower` and charging on `DCBatteryPower`. That
+  reading has not been compared with what the inverter was doing.
+- **BatteryTemperature.** Raw `0x7fff` is the largest signed 16-bit value
+  and is probably the "no sensor fitted" marker. If so, the decoder should
+  return NAN for it.
+- **Magnitudes** of the power and energy values.
