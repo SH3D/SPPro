@@ -1,0 +1,27 @@
+/* LilyGO T3-S3: the inverter link on uart0, GPIO43 (TX) and GPIO44 (RX) on
+ * the header. The console is on the S3's native USB, so uart0 is free. The
+ * OLED is the board's zephyr,display.
+ *
+ * The ESP32-S3 boot ROM prints on GPIO43 at 115200 baud at every reset,
+ * before Zephyr runs, so the inverter receives a burst of bytes that are not
+ * a frame. To avoid that, move the link to uart1 on two other header pins
+ * with a pinctrl node here and point the alias at &uart1.
+ */
+/ {
+	aliases {
+		sppro-uart = &uart0;
+	};
+};
+
+&uart0 {
+	status = "okay";
+	current-speed = <57600>;
+};
+
+/* The board file declares the OLED as an SH1106. The boards tested carry an
+ * SSD1306, which stays dark under the SH1106 start-up sequence. A board
+ * with a real SH1106 needs this block removed. */
+&ssd1306_128x64 {
+	compatible = "solomon,ssd1306";
+	segment-offset = <0>;
+};

@@ -1,0 +1,7 @@
+common:
+  tags: sppro
+tests:
+  sppro.glue:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64

@@ -1,6 +1,6 @@
 {
   "name": "SPPro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Portable C parser for the Selectronic SP PRO inverter serial protocol (CRC, frame build/parse, MD5 login, register decoding + scaling), with an optional thin Arduino C++ wrapper that works over any Stream (HardwareSerial, SoftwareSerial, WiFiClient).",
   "keywords": "selectronic, sp pro, inverter, solar, battery, rs232, serial, energy",
   "license": "MIT",
@@ -16,7 +16,7 @@
   ],
   "frameworks": "*",
   "platforms": "*",
-  "headers": ["sppro.h", "Sppro.h"],
+  "headers": ["sppro_core.h", "Sppro.h"],
   "examples": [
     {
       "name": "Esp32SerialMonitor",

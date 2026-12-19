@@ -31,10 +31,12 @@ Open items after the first successful bench run on 2026-12-17
 
 ## Protocol questions
 
-- [ ] Does the login expire? `sppro-soak` was started on 2026-12-17 at
-      18:17 to find out: one login, a poll every 10 seconds, and the login
-      status word logged on every poll. Record the result here and in
-      docs/ZEPHYR.md when the run ends.
+- [ ] Does an idle login expire? With continuous polling it does not:
+      32 minutes at one poll every 10 seconds on 2026-12-17 kept status 1
+      throughout, and the 12 hour snapshot series that followed read
+      normally to the end. A session left idle has not been tested. The
+      Zephyr session checks the status word on every poll, so either
+      answer is handled.
 - [ ] Can the serial number be read, and from which address? The Zephyr
       plan needs it for the station identity.
 - [x] Why does a query at `0xa000` return `0xffff` on this unit, where
@@ -43,10 +45,10 @@ Open items after the first successful bench run on 2026-12-17
 - [ ] A multi-word query starting at `0xa000` fails while a one-word query
       there works. Capture the failing reply with a hex trace.
 - [ ] Confirm the candidate registers in docs/PROTOCOL.md (AC volts,
-      frequency, battery current, internal temperatures). Take another
-      `sppro-dump` of `0xa000` to `0xa3ff` with the inverter discharging
-      and under a larger load, and compare with the captures in
-      `extras/captures/`.
+      frequency, battery current, internal temperatures, charge stage).
+      The overnight series covers charging only. Take another `sppro-dump`
+      of `0xa000` to `0xa3ff` with the inverter discharging and under a
+      larger load, and compare.
 
 ## SP LINK capture (longer term)
 
@@ -61,15 +63,26 @@ Open items after the first successful bench run on 2026-12-17
 
 ## Node hardware
 
+- [ ] First hardware run of `samples/monitor`: a LilyGO T3-S3 and a
+      SparkFun MAX3232 breakout, wired as in
+      [samples/monitor/README.md](samples/monitor/README.md). Run
+      `sppro probe` with a loopback jumper, then on the inverter. Check
+      the OLED starts (the board marks it deferred-init) and that the
+      screen layout fits.
+- [ ] The ESP32-S3 boot ROM prints on GPIO43 at reset. Decide whether the
+      inverter link stays on those pins or moves to another UART.
 - [ ] Ten HW-027 MAX3232 breakouts ordered 2026-12-17. When they arrive,
       bench test one before it goes near the inverter: power from 3.3 V,
       find the RS-232 output pad (about -6 V idle) and the TTL output pad
       (3.3 V idle) with a multimeter, check the chip stays cool, then
-      loop the RS-232 data pads and confirm bytes come back. Record the
-      pad layout in docs/ZEPHYR.md step 4.
+      loop the RS-232 data pads and run `sppro probe`. Record the pad
+      layout in docs/ZEPHYR.md step 4.
 - [ ] Choose the node board and how it is powered (docs/ZEPHYR.md step 4).
 
 ## Zephyr module
 
-- [ ] The plan is in [docs/ZEPHYR.md](docs/ZEPHYR.md). Its step 0.1 is
-      done. Steps 0.2 to 0.4 are the items above.
+- [x] Module glue, UART session, shell, sample and `native_sim` tests
+      (docs/ZEPHYR.md steps 1 to 3), built 2026-12-19.
+- [ ] Tag v0.2.0 after the first hardware run.
+- [ ] OGLAST2 behaviour, password storage and codec fields
+      (docs/ZEPHYR.md steps 5 to 7).

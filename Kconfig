@@ -1,0 +1,58 @@
+menuconfig SPPRO
+	bool "Selectronic SP PRO serial protocol"
+	help
+	  Reads a Selectronic SP PRO inverter over its RS-232 serial port
+	  (57600 8N1 through a MAX3232 level shifter). The library logs in
+	  with the serial port password and reads registers. It sends no
+	  other write to the inverter.
+
+if SPPRO
+
+config SPPRO_DEFAULT_PASSWORD
+	string "Serial port password used until another is set"
+	default "Selectronic SP PRO"
+	help
+	  The factory default is "Selectronic SP PRO". A blank password was
+	  rejected by the unit this was tested on. At most 32 characters.
+
+config SPPRO_MAX_WORDS
+	int "Largest query, in 16-bit words"
+	range 8 256
+	default 16
+	help
+	  Sets the size of the frame buffers the session functions keep on
+	  the calling thread's stack: one frame of 10 + 2 * words bytes for a
+	  query and two for the login. The login needs 8 words.
+
+config SPPRO_READ_TIMEOUT_MS
+	int "Wait for received bytes, in milliseconds"
+	range 1 1000
+	default 20
+	help
+	  How long one read waits for a byte. The core gives up on a reply
+	  after 100 waits with nothing received, so the default gives a
+	  reply timeout of 2 seconds.
+
+config SPPRO_RX_BUF_SIZE
+	int "Receive ring buffer size, in bytes"
+	range 64 1024
+	default 128
+
+config SPPRO_RELOGIN_AFTER
+	int "Failed queries in a row before logging in again"
+	range 1 100
+	default 3
+
+config SPPRO_SHELL
+	bool "sppro shell command"
+	depends on SHELL
+	select CBPRINTF_FP_SUPPORT
+	help
+	  Adds `sppro show`, `probe`, `login`, `password`, `scales`,
+	  `read` and `dump`. It acts on the first instance the application initialised.
+
+module = SPPRO
+module-str = sppro
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # SPPRO

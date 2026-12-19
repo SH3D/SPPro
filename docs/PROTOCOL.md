@@ -1,7 +1,7 @@
 # SP PRO serial protocol
 
 This documents the Selectronic SP PRO serial "memory" protocol as implemented in
-`src/sppro.c`. It is a **port of the open-source Python project
+`src/sppro_core.c`. It is a **port of the open-source Python project
 [neerolyte/selpi](https://github.com/neerolyte/selpi)** (`memory/*.py`), cross-checked
 against the Go project [angus-g/splink-influx](https://github.com/angus-g/splink-influx).
 
@@ -166,6 +166,30 @@ Two things the scan showed about the protocol:
 - A query for more than one word starting at `0xa000` fails, while a
   one-word query there works and multi-word queries from `0xa002` onwards
   work. The failing reply has not been captured yet.
+
+## Charge cycle seen in the overnight series
+
+`extras/captures/2026-12-17-overnight-series.tar.gz` holds 719 snapshots of
+`0xa000` to `0xa3ff`, one a minute from 18:55 on 2026-12-17 to 06:54 the
+next morning, while the inverter charged a 24 V battery from the AC source.
+The battery charged at a steady 32 A until 00:42 and reached 27.97 V. The
+inverter then ran six cycles, each about 35 minutes long with a lower
+current than the one before, and from 04:11 held the battery at 27.68 V
+and 100 % state of charge.
+
+These words changed with the cycle. Their meanings are not verified.
+
+| Address | Behaviour | Probable meaning |
+|---|---|---|
+| `0xa045` | 0 while charging at full current, then 1, 2 and 3 in order, and back to 0 for each new cycle. It stayed at 3 from 04:11 | charge stage |
+| `0xa102` | 4 when `0xa045` is 0, 1 when it is 1, otherwise 0 | a stage flag |
+| `0xa101` | 1 only while `0xa045` is 2 | a stage flag |
+| `0xa047` | 0 until 01:00, then 1 | unknown |
+| `0xa020`, `0xa049` | equal to each other. 1950 at the start, 21 lower after each cycle, 1824 at the end | a limit or target that steps down each cycle |
+| `0xa0c0`, `0xa0c1` | each rises by 1 a minute, and both went to 0 at 01:00 | minute counters |
+| `0xa084` | 32.0 A at the start, falling to 12.8 A by the end | battery charge current, as in the table above |
+| `0xa083` | -30.6 A at the start. Multiplied by battery volts it differs from `DCBatteryPower` by 38 W on average over the series, which is the size of the `Shunt1Power` reading | a signed DC current, negative while charging. Whether it is the battery's or the inverter's is open |
+| `0xa037`, `0xa03d` | 44 C and 36 C at full current, 32 C and 30 C at the end | internal temperatures |
 
 ## Credits
 

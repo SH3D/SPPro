@@ -1,5 +1,5 @@
 /*
- * sppro.h - Portable C parser for Selectronic SP PRO serial data.
+ * sppro_core.h - Portable C parser for Selectronic SP PRO serial data.
  *
  * Pure, no-I/O, no-malloc decoder for the SP PRO "Q/W" memory protocol, plus
  * an optional transport-based session layer (login + query/write) that runs on
@@ -18,8 +18,8 @@
  *
  * C99, freestanding-friendly: depends only on <stdint.h>/<stddef.h>.
  */
-#ifndef SPPRO_H
-#define SPPRO_H
+#ifndef SPPRO_CORE_H
+#define SPPRO_CORE_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -36,14 +36,20 @@ extern "C" {
 #define SPPRO_ADDR_LOGIN_STATUS 0x1f0010u  /* 1 word: == 1 when authenticated     */
 #define SPPRO_ADDR_SCALES       41000u     /* 6 consecutive scale-factor words     */
 
-/* Maximum bytes in a request/response we will build or accept. A frame carries
- * at most 256 words: 8 header + 256*2 data + 2 crc = 522 bytes. */
 /* Raw BatteryTemperature word when no battery temperature sensor is fitted.
  * sppro_decode() returns NAN for it. Seen on a 24 V SP PRO, 2026-12-17. */
 #define SPPRO_TEMP_NO_SENSOR 0x7fffu
 
-#define SPPRO_MAX_FRAME 522
+/* Largest number of words in one query or write. The protocol allows 256.
+ * The session functions keep whole frames on the stack (one for a query, two
+ * for a write), so a small target can define a lower limit before including
+ * this header, or on the compiler command line. The login needs 8. */
+#ifndef SPPRO_MAX_WORDS
 #define SPPRO_MAX_WORDS 256
+#endif
+
+/* Bytes in the largest frame: 8 header + data + 2 crc (522 for 256 words). */
+#define SPPRO_MAX_FRAME (8 + SPPRO_MAX_WORDS * 2 + 2)
 
 /* Return / error codes (functions return >=0 on success). */
 typedef enum {
@@ -203,4 +209,4 @@ int sppro_session_read(const sppro_transport_t *t, const sppro_reg_t *reg,
 }
 #endif
 
-#endif /* SPPRO_H */
+#endif /* SPPRO_CORE_H */

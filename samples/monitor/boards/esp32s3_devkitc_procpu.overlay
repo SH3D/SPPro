@@ -1,0 +1,31 @@
+/* ESP32-S3-DevKitC: the inverter link on uart1, GPIO17 (TX) and GPIO18 (RX).
+ * No display, so the values go to the log only. Any ESP32 board works the
+ * same way: enable a spare UART at 57600 and point the alias at it. */
+#include <zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h>
+
+/ {
+	aliases {
+		sppro-uart = &uart1;
+	};
+};
+
+&pinctrl {
+	sppro_uart1: sppro_uart1 {
+		group1 {
+			pinmux = <UART1_TX_GPIO17>;
+			output-high;
+		};
+
+		group2 {
+			pinmux = <UART1_RX_GPIO18>;
+			bias-pull-up;
+		};
+	};
+};
+
+&uart1 {
+	status = "okay";
+	current-speed = <57600>;
+	pinctrl-0 = <&sppro_uart1>;
+	pinctrl-names = "default";
+};

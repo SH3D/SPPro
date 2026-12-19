@@ -1,0 +1,4 @@
+name: sppro
+build:
+  cmake: .
+  kconfig: Kconfig

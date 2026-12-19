@@ -3,7 +3,7 @@
  *
  * Opens the SP PRO serial port (57600 8N1), logs in, then polls the key
  * registers on an interval and prints a refreshing table. Demonstrates wiring
- * the portable core (src/sppro.c) to a real transport via termios.
+ * the portable core (src/sppro_core.c) to a real transport via termios.
  *
  *   make host
  *   ./build/sppro-console /dev/ttyUSB0 [password] [interval_seconds]
@@ -13,7 +13,7 @@
  */
 #define _DEFAULT_SOURCE  /* cfmakeraw, CRTSCTS, sleep() under -std=c99 */
 
-#include "sppro.h"
+#include "sppro_core.h"
 
 #include "serial.h"
 

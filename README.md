@@ -22,26 +22,30 @@ The plan for building this as a Zephyr module inside OGLAST2 is in
 ## Layout
 
 ```
-src/      sppro.h / sppro.c   portable C core: CRC, frame build/parse,
+src/      sppro_core.h / .c   portable C core: CRC, frame build/parse,
           md5.h  / md5.c       register map + scaling, MD5 login, session layer
           Sppro.h             optional header-only C++/Arduino wrapper (any Stream)
 examples/ Esp32SerialMonitor/ ESP32 example (.ino + platformio.ini)
 docs/     PROTOCOL.md         wire protocol, CRC, login, register map + scaling
           HARDWARE.md         RS-232 pinout and MAX3232 -> ESP32 wiring
           BRINGUP.md          bench bring-up with a USB to RS-232 adapter and sppro-probe
-          ZEPHYR.md           next steps for a Zephyr module in OGLAST2 (plan only)
+          ZEPHYR.md           the Zephyr module: what is built, and the plan for OGLAST2
+zephyr/   module.yml          Zephyr module entry (with the root CMakeLists.txt and Kconfig)
+          include/, src/      session over a Zephyr UART, and the `sppro` shell command
+samples/  monitor/            Zephyr sample: poll, log and show on a display (LilyGO T3-S3)
+tests/    glue/               Zephyr native_sim tests against a fake inverter
 extras/   host/main.c         Linux serial-console dashboard (termios)
           host/probe.c        step-by-step bring-up probe with a hex trace
           host/soak.c         long-running CSV logger: one login, then polls until stopped
           host/dump.c         read-only hex snapshot of a block of memory
-          captures/           snapshots taken from a real unit
+          captures/           snapshots taken from a real unit, and the overnight series
           host/serial.h       termios helpers shared by the host tools
           tests/test_sppro.c  host known-answer tests (no hardware)
           Makefile            host build (test / console / probe)
 library.json, library.properties, keywords.txt   PlatformIO + Arduino manifests
 ```
 
-The core (`src/sppro.*`) is C99, **no dynamic allocation and no I/O** — it builds/parses
+The core (`src/sppro_core.*`) is C99, **no dynamic allocation and no I/O** — it builds/parses
 byte buffers and converts raw words to units. I/O is supplied by the caller through a
 small `sppro_transport_t` read/write callback, so the same code runs on a host, an MCU,
 or anything with a serial port. Only `src/` and `examples/` are part of the published
@@ -111,7 +115,7 @@ also be set with `SPPRO_PASSWORD`.
 ## Use the pure C core (non-Arduino: ESP-IDF, STM32, Linux, Zephyr …)
 
 ```c
-#include "sppro.h"
+#include "sppro_core.h"
 
 sppro_transport_t t = { my_read, my_write, my_ctx };   /* your serial callbacks */
 sppro_session_login(&t, "");                            /* MD5 challenge/response */

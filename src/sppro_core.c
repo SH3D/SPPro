@@ -1,8 +1,8 @@
 /*
- * sppro.c - Portable C parser for Selectronic SP PRO serial data.
- * See sppro.h for the protocol summary and credits (ported from neerolyte/selpi).
+ * sppro_core.c - Portable C parser for Selectronic SP PRO serial data.
+ * See sppro_core.h for the protocol summary and credits (ported from neerolyte/selpi).
  */
-#include "sppro.h"
+#include "sppro_core.h"
 #include "md5.h"
 #include <math.h>
 #include <string.h>

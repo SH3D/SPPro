@@ -7,8 +7,8 @@ CFLAGS  ?= -std=c99 -Wall -Wextra -Wpedantic -O2 -I../src
 LDFLAGS ?=
 
 SRCDIR  := ../src
-SRC     := $(SRCDIR)/sppro.c $(SRCDIR)/md5.c
-HDR     := $(SRCDIR)/sppro.h $(SRCDIR)/md5.h
+SRC     := $(SRCDIR)/sppro_core.c $(SRCDIR)/md5.c
+HDR     := $(SRCDIR)/sppro_core.h $(SRCDIR)/md5.h
 
 BUILD   := build
 

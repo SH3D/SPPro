@@ -1,0 +1,8 @@
+mainmenu "SP PRO monitor sample"
+
+config MONITOR_POLL_SECONDS
+	int "Seconds between polls of the inverter"
+	range 1 3600
+	default 5
+
+source "Kconfig.zephyr"

@@ -22,7 +22,7 @@
 #define _DEFAULT_SOURCE  /* cfmakeraw, CRTSCTS under -std=c99 */
 #define _POSIX_C_SOURCE 200809L
 
-#include "sppro.h"
+#include "sppro_core.h"
 #include "serial.h"
 
 #include <math.h>

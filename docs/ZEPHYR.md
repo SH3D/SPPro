@@ -1,6 +1,8 @@
 # Next steps: SPPro as a Zephyr module in OGLAST2
 
-Written 2026-11-30 as a plan. None of it is built yet. The model to copy is
+Written 2026-11-30 as a plan. Steps 1 to 3 were built on 2026-12-19 and are
+described in "What is built" below; the rest is still a plan. The model to
+copy is
 VictronBLE: one repo that serves PlatformIO and Arduino through `library.json`
 and Zephyr through `zephyr/module.yml`, pinned by tag in OGLAST2's `west.yml`
 and used by one behaviour in `app/sensor`. The second reference is OGLAST2's
@@ -8,6 +10,38 @@ and used by one behaviour in `app/sensor`. The second reference is OGLAST2's
 
 Items marked **open** need a decision or a bench result before the step they
 sit in can be finished.
+
+## What is built (2026-12-19)
+
+| Piece | Where |
+|---|---|
+| Module glue | `zephyr/module.yml`, root `CMakeLists.txt`, root `Kconfig` (`CONFIG_SPPRO`) |
+| Session for Zephyr | `zephyr/include/sppro_zephyr.h`, `zephyr/src/sppro_zephyr.c` |
+| Shell command | `zephyr/src/sppro_shell.c` (`CONFIG_SPPRO_SHELL`) |
+| Sample | `samples/monitor`, for the LilyGO T3-S3 with its OLED and for the ESP32-S3-DevKitC |
+| Test | `tests/glue`, 9 cases on `native_sim` against a fake inverter |
+
+Differences from the plan below:
+
+- The Zephyr sources are in `zephyr/` and not in `src/`, because PlatformIO
+  and the Arduino IDE compile every file in `src/`.
+- The core header is now `sppro_core.h` and the core source
+  `sppro_core.c`, which removes the clash with `Sppro.h`.
+  `SPPRO_MAX_WORDS` can be set by the build, and Kconfig sets it to 16.
+- The session checks the login at the start of each poll by reading the
+  status word at 0x1f0010 (`sppro_zephyr_ensure()`), as the soak tool does,
+  and logs in again when it is not 1. It also logs in again after 3 failed
+  queries in a row. A refused password is not retried.
+- `sppro probe` was added to the shell. It reports `silent`, `loopback` or
+  `inverter`, for checking a level shifter with a jumper before the inverter
+  is connected.
+- The shell's `sppro password` keeps the password until reset. Storing it
+  stays with the OGLAST2 behaviour (step 5).
+- The library version is 0.2.0 in `library.json` and `library.properties`.
+  The tag waits for a run on real hardware.
+
+Built and tested on Zephyr v4.5.0 from the `~/oglas` workspace. The sample
+has been compiled for both boards and has not yet been run on hardware.
 
 ## 0. Before any Zephyr work
 

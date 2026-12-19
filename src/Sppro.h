@@ -2,7 +2,7 @@
  * Sppro.h - optional thin C++/Arduino wrapper around the portable C core.
  *
  * Header-only and guarded by ARDUINO, so it compiles to nothing on non-Arduino
- * platforms (where you use the C API in sppro.h directly with your own
+ * platforms (where you use the C API in sppro_core.h directly with your own
  * sppro_transport_t callbacks). The class wraps any Arduino Stream, so it works
  * over HardwareSerial (Serial1/Serial2), SoftwareSerial, or a networked client
  * (WiFiClient/EthernetClient) without any per-transport code.
@@ -25,7 +25,7 @@
 #include <math.h>
 
 extern "C" {
-#include "sppro.h"
+#include "sppro_core.h"
 }
 
 class Sppro {
