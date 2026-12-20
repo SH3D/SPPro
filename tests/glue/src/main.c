@@ -265,6 +265,32 @@ ZTEST(sppro_glue, test_only_the_login_is_written)
 	zassert_equal(fake.writes_elsewhere, 0);
 }
 
+static const char *cb_password;
+static int cb_calls;
+
+static void password_cb(const char *password)
+{
+	cb_password = password;
+	cb_calls++;
+}
+
+ZTEST(sppro_glue, test_password_callback)
+{
+	cb_calls = 0;
+	zassert_equal(sppro_zephyr_set_password(&sp, "stored"), SPPRO_OK);
+	zassert_equal(cb_calls, 0, "nothing registered yet");
+
+	sppro_zephyr_on_password(&sp, password_cb);
+	zassert_equal(sppro_zephyr_set_password(&sp, "site pw"), SPPRO_OK);
+	zassert_equal(cb_calls, 1);
+	zassert_str_equal(cb_password, "site pw");
+
+	zassert_equal(sppro_zephyr_set_password(&sp, NULL), SPPRO_OK);
+	zassert_str_equal(cb_password, REAL_PASSWORD, "NULL means the default");
+	zassert_equal(sppro_zephyr_set_password(&sp, ""), SPPRO_ERR_ARG);
+	zassert_equal(cb_calls, 2, "a rejected value is not reported");
+}
+
 ZTEST(sppro_glue, test_probe_tells_the_three_cases_apart)
 {
 	zassert_equal(sppro_zephyr_probe(&sp), SPPRO_PROBE_INVERTER);

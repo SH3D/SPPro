@@ -93,7 +93,8 @@ seconds up to 99, then minutes, then hours.
 | `sppro read [name]` | one register, or all of them |
 | `sppro dump <address> [words]` | raw words in hex, 8 per query |
 
-A password set from the shell lasts until the next reset. Storing it is the
-application's job (OGLAST2 will use the settings subsystem). A refused
+In this sample a password set from the shell lasts until the next reset.
+An application stores it by registering `sppro_zephyr_on_password()`, as
+the OGLAST2 behaviour does. A refused
 password is not retried: the sample waits for `sppro password` or
 `sppro login`.

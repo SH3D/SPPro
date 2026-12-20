@@ -190,6 +190,7 @@ static int login_locked(struct sppro_zephyr *sp)
 
 int sppro_zephyr_set_password(struct sppro_zephyr *sp, const char *password)
 {
+	sppro_password_cb_t cb;
 	size_t len;
 
 	if (sp == NULL) {
@@ -207,8 +208,22 @@ int sppro_zephyr_set_password(struct sppro_zephyr *sp, const char *password)
 	sp->st.custom_password =
 		strcmp(password, CONFIG_SPPRO_DEFAULT_PASSWORD) != 0;
 	sp->st.link = SPPRO_LINK_DOWN;
+	cb = sp->password_cb;
 	k_mutex_unlock(&sp->lock);
+	if (cb != NULL) {
+		cb(password);
+	}
 	return SPPRO_OK;
+}
+
+void sppro_zephyr_on_password(struct sppro_zephyr *sp, sppro_password_cb_t cb)
+{
+	if (sp == NULL) {
+		return;
+	}
+	k_mutex_lock(&sp->lock, K_FOREVER);
+	sp->password_cb = cb;
+	k_mutex_unlock(&sp->lock);
 }
 
 int sppro_zephyr_login(struct sppro_zephyr *sp)

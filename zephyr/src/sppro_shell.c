@@ -144,7 +144,7 @@ static int cmd_password(const struct shell *sh, size_t argc, char **argv)
 			    SPPRO_PASSWORD_MAX);
 		return -EINVAL;
 	}
-	shell_print(sh, "password set for this boot, logging in");
+	shell_print(sh, "password set, logging in");
 	return do_login(sh, sp);
 }
 
@@ -271,24 +271,26 @@ static int cmd_dump(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
-SHELL_STATIC_SUBCMD_SET_CREATE(sppro_cmds,
-	SHELL_CMD_ARG(show, NULL, "Link state and counters", cmd_show, 1, 0),
-	SHELL_CMD_ARG(probe, NULL,
-		      "Check the wiring: silent, loopback or inverter",
-		      cmd_probe, 1, 0),
-	SHELL_CMD_ARG(login, NULL, "Log in with the current password",
-		      cmd_login, 1, 0),
-	SHELL_CMD_ARG(password, NULL,
-		      "Set the serial port password and log in: "
-		      "password \"<text>\" | default",
-		      cmd_password, 2, 0),
-	SHELL_CMD_ARG(scales, NULL, "Scale factors from the last login",
-		      cmd_scales, 1, 0),
-	SHELL_CMD_ARG(read, NULL, "Read one register, or all: read [name]",
-		      cmd_read, 1, 1),
-	SHELL_CMD_ARG(dump, NULL,
-		      "Raw words in hex: dump <address> [words]", cmd_dump, 2,
-		      1),
-	SHELL_SUBCMD_SET_END);
+/* An extensible set, so an application can add its own subcommands with
+ * SHELL_SUBCMD_ADD((sppro), ...). */
+SHELL_SUBCMD_SET_CREATE(sppro_cmds, (sppro));
+
+SHELL_SUBCMD_ADD((sppro), show, NULL, "Link state and counters", cmd_show, 1,
+		 0);
+SHELL_SUBCMD_ADD((sppro), probe, NULL,
+		 "Check the wiring: silent, loopback or inverter", cmd_probe,
+		 1, 0);
+SHELL_SUBCMD_ADD((sppro), login, NULL, "Log in with the current password",
+		 cmd_login, 1, 0);
+SHELL_SUBCMD_ADD((sppro), password, NULL,
+		 "Set the serial port password and log in: "
+		 "password \"<text>\" | default",
+		 cmd_password, 2, 0);
+SHELL_SUBCMD_ADD((sppro), scales, NULL, "Scale factors from the last login",
+		 cmd_scales, 1, 0);
+SHELL_SUBCMD_ADD((sppro), read, NULL,
+		 "Read one register, or all: read [name]", cmd_read, 1, 1);
+SHELL_SUBCMD_ADD((sppro), dump, NULL,
+		 "Raw words in hex: dump <address> [words]", cmd_dump, 2, 1);
 
 SHELL_CMD_REGISTER(sppro, &sppro_cmds, "Selectronic SP PRO (read-only)", NULL);

@@ -63,12 +63,10 @@ Open items after the first successful bench run on 2026-12-17
 
 ## Node hardware
 
-- [ ] First hardware run of `samples/monitor`: a LilyGO T3-S3 and a
-      SparkFun MAX3232 breakout, wired as in
-      [samples/monitor/README.md](samples/monitor/README.md). Run
-      `sppro probe` with a loopback jumper, then on the inverter. Check
-      the OLED starts (the board marks it deferred-init) and that the
-      screen layout fits.
+- [x] First hardware run of `samples/monitor`, 2026-12-19: a LilyGO T3-S3
+      and a SparkFun MAX3232 breakout. Loopback passed at the TTL pins and
+      through the level shifter, the OLED started, and on the inverter it
+      logged in and showed live values.
 - [ ] The ESP32-S3 boot ROM prints on GPIO43 at reset. Decide whether the
       inverter link stays on those pins or moves to another UART.
 - [ ] Ten HW-027 MAX3232 breakouts ordered 2026-12-17. When they arrive,
@@ -83,6 +81,9 @@ Open items after the first successful bench run on 2026-12-17
 
 - [x] Module glue, UART session, shell, sample and `native_sim` tests
       (docs/ZEPHYR.md steps 1 to 3), built 2026-12-19.
-- [ ] Tag v0.2.0 after the first hardware run.
-- [ ] OGLAST2 behaviour, password storage and codec fields
-      (docs/ZEPHYR.md steps 5 to 7).
+- [ ] Tag v0.2.0 and pin it in OGLAST2's `west.yml`.
+- [x] OGLAST2 behaviour and password storage, written 2026-12-20
+      (OGLAST2 `docs/SPPRO.md`). Not yet run on hardware.
+- [ ] Codec rows for signed battery power, the shunts and the energy
+      counters (docs/ZEPHYR.md step 6), and the behaviour's `native_sim`
+      test (step 7).

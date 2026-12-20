@@ -65,6 +65,10 @@ struct sppro_zephyr_status {
 	uint32_t logins;        /* logins the inverter accepted                 */
 };
 
+/* Called after the password changes, with the password now in use. An
+ * application uses it to store the password. */
+typedef void (*sppro_password_cb_t)(const char *password);
+
 struct sppro_zephyr {
 	const struct device *uart;
 	sppro_transport_t transport;
@@ -76,6 +80,7 @@ struct sppro_zephyr {
 	sppro_scales_t scales;
 	struct sppro_zephyr_status st;
 	int fail_streak;
+	sppro_password_cb_t password_cb;
 };
 
 /* Attach to a UART. The devicetree sets its speed (57600) and pins. */
@@ -89,6 +94,11 @@ int sppro_zephyr_init_transport(struct sppro_zephyr *sp,
 /* Set the serial port password (1 to 32 characters), or NULL for the
  * Kconfig default. Clears a rejected state. Does not log in. */
 int sppro_zephyr_set_password(struct sppro_zephyr *sp, const char *password);
+
+/* Register the function sppro_zephyr_set_password() calls after each change,
+ * or NULL for none. Register it after loading a stored password, so that
+ * loading does not store it again. The init functions clear it. */
+void sppro_zephyr_on_password(struct sppro_zephyr *sp, sppro_password_cb_t cb);
 
 /* Log in now and read the scale factors. SPPRO_ERR_LOGIN means the inverter
  * answered and refused the password. */

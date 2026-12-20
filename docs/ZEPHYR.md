@@ -41,7 +41,19 @@ Differences from the plan below:
   The tag waits for a run on real hardware.
 
 Built and tested on Zephyr v4.5.0 from the `~/oglas` workspace. The sample
-has been compiled for both boards and has not yet been run on hardware.
+ran on a LilyGO T3-S3 with a SparkFun MAX3232 breakout on 2026-12-19:
+`sppro probe` reported `loopback` at the TTL pins and through the level
+shifter, and connected to the 24 V bench SP PRO it logged in and showed live
+values on the OLED.
+
+Added 2026-12-20 for the OGLAST2 behaviour: `sppro_zephyr_on_password()`,
+which an application registers to store the password when the shell changes
+it, and an extensible shell set, so an application adds its own subcommands
+with `SHELL_SUBCMD_ADD((sppro), ...)`. The behaviour itself (step 5) is
+written in OGLAST2 as `app/sensor` variant `sppro`, documented in OGLAST2
+`docs/SPPRO.md`. It uses existing codec fields only and publishes on the
+node's own station, so one node reads one inverter and the identity is the
+node's. It is built from a local checkout of this repo until the tag exists.
 
 ## 0. Before any Zephyr work
 
