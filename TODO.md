@@ -81,9 +81,11 @@ Open items after the first successful bench run on 2026-12-17
 
 - [x] Module glue, UART session, shell, sample and `native_sim` tests
       (docs/ZEPHYR.md steps 1 to 3), built 2026-12-19.
-- [ ] Tag v0.2.0 and pin it in OGLAST2's `west.yml`.
-- [x] OGLAST2 behaviour and password storage, written 2026-12-20
-      (OGLAST2 `docs/SPPRO.md`). Not yet run on hardware.
+- [x] Tagged v0.2.0 and pinned in OGLAST2's `west.yml`, 2026-12-20.
+- [x] OGLAST2 behaviour and password storage (OGLAST2 `docs/SPPRO.md`).
+      Running on a T3-S3 against the bench inverter on 2026-12-20: it
+      reads the inverter and a hub on the production network received its
+      frames.
 - [ ] Codec rows for signed battery power, the shunts and the energy
       counters (docs/ZEPHYR.md step 6), and the behaviour's `native_sim`
       test (step 7).

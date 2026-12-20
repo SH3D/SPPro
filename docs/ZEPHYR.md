@@ -37,8 +37,8 @@ Differences from the plan below:
   is connected.
 - The shell's `sppro password` keeps the password until reset. Storing it
   stays with the OGLAST2 behaviour (step 5).
-- The library version is 0.2.0 in `library.json` and `library.properties`.
-  The tag waits for a run on real hardware.
+- The library version is 0.2.0 in `library.json` and `library.properties`,
+  tagged v0.2.0 on 2026-12-20 after the run on real hardware.
 
 Built and tested on Zephyr v4.5.0 from the `~/oglas` workspace. The sample
 ran on a LilyGO T3-S3 with a SparkFun MAX3232 breakout on 2026-12-19:
@@ -53,7 +53,8 @@ with `SHELL_SUBCMD_ADD((sppro), ...)`. The behaviour itself (step 5) is
 written in OGLAST2 as `app/sensor` variant `sppro`, documented in OGLAST2
 `docs/SPPRO.md`. It uses existing codec fields only and publishes on the
 node's own station, so one node reads one inverter and the identity is the
-node's. It is built from a local checkout of this repo until the tag exists.
+node's. It ran on a T3-S3 against the bench inverter on 2026-12-20, and
+OGLAST2's `west.yml` pins this repo at v0.2.0.
 
 ## 0. Before any Zephyr work
 
