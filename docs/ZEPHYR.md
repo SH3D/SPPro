@@ -303,6 +303,21 @@ Proposed mapping from the register table to existing OGLAS keys:
 | ACLoadkWhTotalAcc | none | needs a new row |
 | TotalKacokWhTotalAcc | `e_tot` (U32, Wh) | fits as lifetime solar production |
 
+Candidates from the register scans, not yet in `SPPRO_REGISTERS` (addresses
+and guessed scaling in [PROTOCOL.md](PROTOCOL.md), "Candidate registers"):
+
+| Candidate | Key | Fit |
+|---|---|---|
+| AC volts, 0xa090 and 0xa095 | `v_l1`, `v_l2` (U16, 1 dp) | fits once it is known which is the AC source and which the inverter output |
+| Frequency, 0xa08d | `hz` (U16, 2 dp) | fits |
+| Charge stage, 0xa045 | `inv_st` (U8) | fits once the values are understood |
+| Internal temperatures, 0xa037 to 0xa046 | none | a new row carrying the highest of them, for alerting on an inverter running hot without knowing which sensor is which |
+
+On the bench unit Shunt1 is named "Solar", so Shunt1Power could go out as
+`dc_w` (U32) once its sign while producing is known. The candidate list as
+it stands for the OGLAST2 behaviour, with blockers, is in OGLAST2
+`docs/SPPRO.md`, "Candidates for later" (2026-12-21).
+
 New rows go into OGLAS `src/oglas_fields.def`, the codec gets a new tag, and
 the pin in OGLAST2's `west.yml` moves in the same commit as the behaviour
 that references the new `OGLAS_FID_*` names. A first version can ship using

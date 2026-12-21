@@ -28,6 +28,9 @@ Open items after the first successful bench run on 2026-12-17
 - [ ] Add alarm and fault registers to the table once their addresses are
       known, so the cause of an alarm can be read over serial.
 - [ ] Add the not-yet-mapped registers listed in the README.
+- [ ] Add the confirmed candidates to `SPPRO_REGISTERS` and tag a release,
+      so OGLAST2 can publish them: AC volts, frequency, charge stage and
+      the internal temperatures (docs/ZEPHYR.md step 6).
 
 ## Protocol questions
 
